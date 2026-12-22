@@ -31,7 +31,6 @@ if ($isPost) {
         }
     }
 
-    // 1. รหัสผู้สมัคร: TR + ตัวเลข 3 หลัก
     if (!isset($errors['applicant_code'])) {
         if ($values['applicant_code'] === '') {
             $errors['applicant_code'] = 'กรุณากรอกรหัสผู้สมัคร';
@@ -40,7 +39,6 @@ if ($isPost) {
         }
     }
 
-    // 2. ชื่อ-นามสกุล: ไม่ว่าง และไม่เกิน 100 จุดรหัส Unicode
     if (!isset($errors['full_name'])) {
         $name = $values['full_name'];
         if ($name === '') {
@@ -57,7 +55,6 @@ if ($isPost) {
         }
     }
 
-    // 3. อีเมล: ไม่ว่างและรูปแบบถูกต้อง
     if (!isset($errors['email'])) {
         if ($values['email'] === '') {
             $errors['email'] = 'กรุณากรอกอีเมล';
@@ -66,14 +63,12 @@ if ($isPost) {
         }
     }
 
-    // 4. หลักสูตร: Allowlist
     if (!isset($errors['course'])) {
         if (!array_key_exists($values['course'], $courses)) {
             $errors['course'] = 'กรุณาเลือกหลักสูตรที่กำหนด';
         }
     }
 
-    // 5. จำนวนวัน: จำนวนเต็ม 1-3 วัน
     if (!isset($errors['days'])) {
         if ($values['days'] === '') {
             $errors['days'] = 'กรุณากรอกจำนวนวันที่อบรม';
@@ -106,6 +101,22 @@ function e(string $text): string
 <body>
 <main class="card">
     <h1>ลงทะเบียนเข้าร่วมกิจกรรมอบรม</h1>
+
+    <div class="demo-bar" aria-label="ปุ่มช่วยทดสอบ">
+        <span class="demo-label">โหมดช่วยตรวจ (กรอกอัตโนมัติ):</span>
+        <button type="button" class="demo-btn" onclick="fillCase('valid')">
+            เคส 1: ข้อมูลถูก (1,000 บาท)
+        </button>
+        <button type="button" class="demo-btn" onclick="fillCase('invalid')">
+            เคส 2: ผิดหลายช่อง
+        </button>
+        <button type="button" class="demo-btn" onclick="fillCase('xss')">
+            เคส 3: Escaping (&lt;b&gt;)
+        </button>
+        <button type="button" class="demo-btn demo-clear" onclick="fillCase('clear')">
+            ล้างฟอร์ม
+        </button>
+    </div>
 
     <?php if ($isPost && !$isValid) { ?>
         <p class="error-banner">กรุณาแก้ไขข้อมูลที่ไม่ถูกต้อง</p>
@@ -163,6 +174,46 @@ function e(string $text): string
 
         <button type="submit">ลงทะเบียน</button>
     </form>
+
+    <footer class="ai-note">
+        <p><strong>เครื่องมือ Generative AI ที่ใช้ช่วยพัฒนา:</strong> <?php echo e('Gemini'); ?></p>
+    </footer>
 </main>
+
+<script>
+function fillCase(type) {
+    const code = document.getElementById('applicant_code');
+    const name = document.getElementById('full_name');
+    const email = document.getElementById('email');
+    const course = document.getElementById('course');
+    const days = document.getElementById('days');
+
+    if (type === 'valid') {
+        code.value = 'TR001';
+        name.value = 'สมชาย ใจดี';
+        email.value = 'somchai@example.com';
+        course.value = 'web_dev';
+        days.value = '2';
+    } else if (type === 'invalid') {
+        code.value = 'AB001';
+        name.value = 'สมชาย ใจดี';
+        email.value = 'somchai@';
+        course.value = 'web_dev';
+        days.value = '4';
+    } else if (type === 'xss') {
+        code.value = 'TR001';
+        name.value = '<b>Somchai</b>';
+        email.value = 'somchai@example.com';
+        course.value = 'web_dev';
+        days.value = '2';
+    } else {
+        code.value = '';
+        name.value = '';
+        email.value = '';
+        course.value = '';
+        days.value = '';
+    }
+}
+</script>
 </body>
 </html>
